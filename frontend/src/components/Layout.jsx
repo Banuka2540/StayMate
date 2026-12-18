@@ -5,7 +5,7 @@ const linkStyles =
 
 export function SiteHeader() {
   return (
-    <header className="flex h-[66px] items-center justify-between gap-3 bg-white px-[18px] text-[#52635f] sm:h-[88px] sm:px-[max(44px,calc((100vw-1450px)/2))]">
+    <header className="flex h-[66px]  items-center justify-between gap-3 bg-white px-[18px] text-[#52635f] sm:h-[88px] sm:px-[max(44px,calc((100vw-1450px)/2))]">
 
       {/* Logo */}
       <a
@@ -23,9 +23,13 @@ export function SiteHeader() {
       <nav
         className="flex h-full items-center gap-3 sm:ml-12 sm:gap-10"
         aria-label="Main navigation"
-      >
+      > 
+        <a href="/" className={`${linkStyles} font-bold text-[#173f38]`}>
+          Home
+        </a>
+
         <a href="/search" className={`${linkStyles} font-bold text-[#173f38]`}>
-          Explore
+          Serach
         </a>
 
         <a href="/booking" className={`${linkStyles} hidden sm:block`}>
@@ -71,9 +75,9 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-[1450px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         
 
-        <span className="text-sm text-[#a8c0b5]">
+        {/* <span className="text-sm text-[#a8c0b5]">
           A place to belong. A better way to live.
-        </span>
+        </span> */}
 
         <nav className="flex gap-4 text-sm">
           <a href="/search">About us</a>

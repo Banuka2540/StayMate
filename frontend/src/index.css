@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'DM Sans', 'Segoe UI', sans-serif;
+  --font-sans: 'inter', 'Segoe UI', sans-serif;
 }
 
 @layer base {

@@ -32,15 +32,15 @@ export function HomePage({
   }
 
   return (
-    <main id="top">
+    <main id="top" className='pt-10 m-4'>
 
       {/* Hero Section */}
-      <section className={`${wrap} grid items-center gap-6 py-11 sm:grid-cols-[.88fr_1.12fr] sm:gap-[60px] sm:py-10`}>
+      <section className={`${wrap} grid items-center gap-6 py-20 sm:grid-cols-[.88fr_1.12fr] sm:gap-[60px] sm:py-10`}>
         <div>
-          <span className={eyebrow}>
+          {/* <span className={eyebrow}>
             <span className="h-2 w-2 rounded-full bg-[#d4aa64] shadow-[0_0_0_4px_#d4aa641f]" />
             A better way to find student housing
-          </span>
+          </span> */}
 
           <h1 className="my-5 max-w-[600px] text-[clamp(43px,5.1vw,72px)] font-extrabold leading-[1.03] tracking-[-3.8px] text-[#17483e]">
             Find your student{' '}
@@ -49,15 +49,15 @@ export function HomePage({
 
           <p className="max-w-[475px] text-base leading-[1.65] text-[#718079]">
             Discover trusted student hostels near your university. Find your
-            space, book with confidence, and settle into Sabaragamuwa University
+            space, book with confidence, and settle into your University
             student life.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-4 text-[11px] font-semibold text-[#527469]">
+          {/* <div className="mt-6 flex flex-wrap gap-4 text-[11px] font-semibold text-[#527469]">
             <span><Icon name="check" size={15} /> Verified residences</span>
             <span><Icon name="check" size={15} /> Secure payments</span>
             <span><Icon name="check" size={15} /> Local support</span>
-          </div>
+          </div> */}
         </div>
 
         {/* Hero Image */}
@@ -86,65 +86,69 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Search Form */}
-      <form
-        className={`${wrap} grid gap-2 rounded-2xl border border-[#dbe7e1] bg-white p-3.5 shadow-[0_12px_40px_#0004] sm:grid-cols-[1.45fr_1.2fr_1.2fr_auto] sm:items-center sm:gap-4 sm:pl-6`}
-        onSubmit={explore}
-      >
-        <label className="flex min-h-[53px] items-center gap-3 border-b border-[#edf0ee] text-[#52766e] sm:border-0">
-          <Icon name="pin" />
-          <span className="grid flex-1 gap-1">
-            <b className="text-[11px] text-[#405652]">
-              Where are you studying?
-            </b>
-            <input
-              className="w-full border-0 bg-transparent text-xs text-[#84918c] outline-0"
-              value={university}
-              onChange={(e) => setUniversity(e.target.value)}
-              aria-label="University"
-            />
-          </span>
-        </label>
+      
+{/* Search Form */}
+<form
+  className={`${wrap} grid gap-2 rounded-2xl border border-[#dbe7e1] bg-white p-3.5 shadow-[0_12px_40px_#0004] sm:grid-cols-[1.45fr_1.2fr_1.2fr_auto] sm:items-center sm:gap-4 sm:pl-6`}
+  onSubmit={explore}
+>
+  <label className="flex min-h-[53px] items-center gap-3 border-b border-[#edf0ee] text-[#52766e] sm:border-0">
+    <Icon name="pin" />
+    <span className="grid flex-1 gap-1">
+      <b className="text-[11px] text-[#405652]">
+        Where are you studying?
+      </b>
+      <input
+        className="w-full border-0 bg-transparent text-xs text-[#84918c] outline-0"
+        placeholder="Enter university name"
+        value={university}
+        onChange={(e) => setUniversity(e.target.value)}
+        aria-label="University"
+      />
+    </span>
+  </label>
 
-        <label className="flex min-h-[53px] items-center gap-3 border-b border-[#edf0ee] text-[#52766e] sm:border-0">
-          <Icon name="calendar" />
-          <span className="grid flex-1 gap-1">
-            <b className="text-[11px] text-[#405652]">Moving in</b>
-            <input
-              className="w-full border-0 bg-transparent text-xs text-[#84918c] outline-0"
-              type="date"
-              value={moveIn}
-              onChange={(e) => setMoveIn(e.target.value)}
-              aria-label="Moving in date"
-            />
-          </span>
-        </label>
+  <label className="flex min-h-[53px] items-center gap-3 border-b border-[#edf0ee] text-[#52766e] sm:border-0">
+    <Icon name="calendar" />
+    <span className="grid flex-1 gap-1">
+      <b className="text-[11px] text-[#405652]">Moving in</b>
+      <input
+        className="w-full border-0 bg-transparent text-xs text-[#84918c] outline-0"
+        type="date"
+        value={moveIn}
+        onChange={(e) => setMoveIn(e.target.value)}
+        aria-label="Moving in date"
+      />
+    </span>
+  </label>
 
-        <label className="flex min-h-[53px] items-center gap-3 text-[#52766e]">
-          <Icon name="wallet" />
-          <span className="grid flex-1 gap-1">
-            <b className="text-[11px] text-[#405652]">
-              Your monthly budget
-            </b>
-            <span className="flex gap-1 text-xs text-[#899690]">
-              LKR
-              <input
-                className="w-full border-0 bg-transparent outline-0"
-                type="number"
-                min="0"
-                value={budget}
-                onChange={(e) => setBudget(e.target.value)}
-                aria-label="Monthly budget"
-              />
-            </span>
-          </span>
-        </label>
+  <label className="flex min-h-[53px] items-center gap-3 text-[#52766e]">
+    <Icon name="wallet" />
+    <span className="grid flex-1 gap-1">
+      <b className="text-[11px] text-[#405652]">
+        Your monthly budget
+      </b>
+      <span className="flex gap-1 text-xs text-[#899690]">
+        LKR
+        <input
+          className="w-full border-0 bg-transparent text-xs outline-0"
+          type="number"
+          min="0"
+          placeholder="e.g. 15000"
+          value={budget}
+          onChange={(e) => setBudget(e.target.value)}
+          aria-label="Monthly budget"
+        />
+      </span>
+    </span>
+  </label>
 
-        <button className={button} type="submit">
-          <Icon name="search" size={17} />
-          Find my hostel
-        </button>
-      </form>
+  <button className={button} type="submit">
+    <Icon name="search" size={17} />
+    Find my hostel
+  </button>
+</form>
+
 
       {/* Statistics */}
       <div className={`${wrap} flex flex-wrap justify-center gap-x-5 gap-y-2 py-5 text-[10px] font-semibold text-[#527469] sm:justify-between`}>
