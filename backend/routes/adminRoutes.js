@@ -8,6 +8,7 @@ import {
     getAdminReservations,
     getAllUsers,
     getProviders,
+    seedAdminDemo,
     updateAdminReservationStatus,
     updateUserStatus
 } from "../controllers/adminController.js";
@@ -15,6 +16,7 @@ import {
 const router = express.Router();
 
 router.get("/overview", getAdminOverview);
+router.post("/seed-demo", seedAdminDemo);
 
 // FR20: Manage registered users
 router.get("/users", getAllUsers);

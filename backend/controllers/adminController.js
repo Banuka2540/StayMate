@@ -10,6 +10,7 @@ import {
     notifyReservationEvent,
     sendNotification
 } from "../services/notificationService.js";
+import { seedStayMateDemoData } from "../services/seedService.js";
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -465,5 +466,21 @@ export const updateAdminReservationStatus = async (req, res) => {
     } catch (error) {
         console.error("ADMIN UPDATE RESERVATION ERROR:", error);
         res.status(500).json({ success: false, message: "Could not update reservation" });
+    }
+};
+
+// @desc   Seed sample users, hostels, reservations, payments, and alerts for demo
+// @route  POST /api/admin/seed-demo
+export const seedAdminDemo = async (req, res) => {
+    try {
+        const result = await seedStayMateDemoData();
+        res.status(201).json({
+            success: true,
+            message: "StayMate demo dataset seeded successfully",
+            ...result
+        });
+    } catch (error) {
+        console.error("ADMIN SEED DEMO ERROR:", error);
+        res.status(500).json({ success: false, message: "Could not seed demo data" });
     }
 };
