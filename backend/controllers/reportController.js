@@ -352,6 +352,66 @@ export const exportSystemReportCsv = async (req, res) => {
                     p.paidAt ? new Date(p.paidAt).toISOString() : ""
                 ])
             );
+        } else if (type === "reservations") {
+            const db = mongoose.connection?.db;
+            const collections = await getCollectionNames();
+            const rows =
+                db && collections.has("reservations")
+                    ? await db.collection("reservations").find(dateMatch).sort({ createdAt: -1 }).limit(1000).toArray()
+                    : [];
+            csv = toCsv(
+                ["ID", "Student", "Hostel", "Room Type", "Move-in Date", "Monthly Rent (LKR)", "Advance (LKR)", "Status", "Created At"],
+                rows.map((r) => [
+                    r._id,
+                    r.studentName || "",
+                    r.hostelName || "",
+                    r.roomType || "",
+                    r.moveInDate ? new Date(r.moveInDate).toISOString().slice(0, 10) : "",
+                    r.monthlyRent || 0,
+                    r.advanceAmount || 0,
+                    r.status || "",
+                    r.createdAt ? new Date(r.createdAt).toISOString() : ""
+                ])
+            );
+        } else if (type === "hostels") {
+            const db = mongoose.connection?.db;
+            const collections = await getCollectionNames();
+            const rows =
+                db && collections.has("hostels")
+                    ? await db.collection("hostels").find(dateMatch).sort({ createdAt: -1 }).limit(1000).toArray()
+                    : [];
+            csv = toCsv(
+                ["ID", "Hostel Name", "City", "Provider", "Gender Type", "Starting Price (LKR)", "Status", "Created At"],
+                rows.map((h) => [
+                    h._id,
+                    h.name || "",
+                    h.city || "",
+                    h.providerName || "",
+                    h.genderType || "",
+                    h.startingPrice || 0,
+                    h.status || "",
+                    h.createdAt ? new Date(h.createdAt).toISOString() : ""
+                ])
+            );
+        } else if (type === "users") {
+            const db = mongoose.connection?.db;
+            const collections = await getCollectionNames();
+            const rows =
+                db && collections.has("users")
+                    ? await db.collection("users").find(dateMatch).sort({ createdAt: -1 }).limit(1000).toArray()
+                    : [];
+            csv = toCsv(
+                ["ID", "Name", "Email", "Role", "Status", "University", "Created At"],
+                rows.map((u) => [
+                    u._id,
+                    u.name || "",
+                    u.email || "",
+                    u.role || "",
+                    u.status || "Approved",
+                    u.university || "",
+                    u.createdAt ? new Date(u.createdAt).toISOString() : ""
+                ])
+            );
         } else {
             const snapshot = await gatherSystemSnapshot(periodStart);
             const o = snapshot.overview;
