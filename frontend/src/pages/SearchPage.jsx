@@ -1,6 +1,7 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getApprovedPublicHostels } from '../api/adminApi'
 import { Icon } from '../components/Icon'
 import { StayCard } from '../components/StayCard'
 import { filterGroups, resultStays } from '../data/stays'
@@ -36,6 +37,41 @@ export function SearchPage({
   const [sort, setSort] = useState('Recommended')
   const [currentPage, setCurrentPage] = useState(1)
   const [message, setMessage] = useState('')
+  const [approvedFromApi, setApprovedFromApi] = useState(null)
+
+  // Load approved hostels from backend so admin approval status controls student visibility
+  useEffect(() => {
+    let cancelled = false
+    getApprovedPublicHostels()
+      .then((data) => {
+        if (cancelled || !Array.isArray(data.hostels) || data.hostels.length === 0) return
+        const mapped = data.hostels.map((h) => ({
+          name: h.name,
+          place: h.city,
+          distance: h.distanceLabel || 'Near Sabaragamuwa University',
+          km: h.distanceKm ?? 2.0,
+          price: h.startingPrice || h.rooms?.[0]?.monthlyPrice || 10000,
+          rating: String(h.rating || '4.8'),
+          tag: 'Admin verified',
+          image: h.images?.[0] || 'photo-1600585154340-be6161a56a0c',
+          residence: h.genderType || 'Mixed residence',
+          room: h.rooms?.[0]?.roomType || 'Twin sharing',
+          wifi: h.facilities?.wifi ?? true,
+          bath: h.facilities?.bath ?? true,
+          kitchen: h.facilities?.kitchen ?? true,
+          security: h.facilities?.security ?? true,
+        }))
+        setApprovedFromApi(mapped)
+      })
+      .catch(() => {
+        // Fallback to static sample stays when backend is offline
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const sourceStays = approvedFromApi && approvedFromApi.length > 0 ? approvedFromApi : resultStays
 
   // Toggle a filter
   const toggle = (value) => {
@@ -47,7 +83,7 @@ export function SearchPage({
   }
 
   // Filter and sort hostel results
-  const filtered = resultStays
+  const filtered = sourceStays
     .filter((stay) => {
       if (
         stay.price < Number(minimum || 0) ||

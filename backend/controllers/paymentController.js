@@ -2,6 +2,7 @@
 import crypto from "crypto";
 import mongoose from "mongoose";
 import Payment from "../models/Payment.js";
+import { notifyPaymentEvent } from "../services/notificationService.js";
 
 // ---------- helpers ----------
 
@@ -106,6 +107,21 @@ export const createPayment = async (req, res) => {
 
         // TODO (team): when the Reservation model exists, mark the reservation
         // as confirmed here after a successful Advance payment.
+
+        try {
+            await notifyPaymentEvent({
+                studentId: String(studentId),
+                hostelName: payment.hostelName,
+                paymentType: payment.paymentType,
+                month: payment.month,
+                amount: payment.amount,
+                status: payment.status,
+                transactionId: payment.transactionId,
+                paymentId: String(payment._id)
+            });
+        } catch (notifyErr) {
+            console.error("PAYMENT NOTIFICATION ERROR:", notifyErr.message);
+        }
 
         if (!result.success) {
             return res.status(402).json({ success: false, message: result.message, payment });
@@ -264,6 +280,21 @@ export const updatePaymentStatus = async (req, res) => {
         if (status === "Paid" && !payment.paidAt) payment.paidAt = new Date();
         if (note) payment.note = note;
         await payment.save();
+
+        try {
+            await notifyPaymentEvent({
+                studentId: payment.student ? String(payment.student) : undefined,
+                hostelName: payment.hostelName,
+                paymentType: payment.paymentType,
+                month: payment.month,
+                amount: payment.amount,
+                status: payment.status,
+                transactionId: payment.transactionId,
+                paymentId: String(payment._id)
+            });
+        } catch (notifyErr) {
+            console.error("PAYMENT STATUS NOTIFICATION ERROR:", notifyErr.message);
+        }
 
         res.status(200).json({ success: true, message: `Payment marked as ${status}`, payment });
     } catch (error) {

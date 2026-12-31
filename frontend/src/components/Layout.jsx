@@ -121,6 +121,10 @@ export function SiteHeader() {
         <NavLink to="/reports" className={navClass}>
           Reports
         </NavLink>
+
+        <NavLink to="/admin" className={navClass}>
+          Admin
+        </NavLink>
       </nav>
 
       {/* User Actions */}

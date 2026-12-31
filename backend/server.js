@@ -7,6 +7,8 @@ import connectDB from './config/db.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import hostelRoutes from './routes/hostelRoutes.js';
 
 // Recreate __dirname for ES Modules and load root .env
 const __filename = fileURLToPath(import.meta.url);
@@ -35,6 +37,8 @@ app.get('/api/test', (req, res) => {
 app.use('/api/payments', paymentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/hostels', hostelRoutes);
 
 const PORT = process.env.PORT || 5000;
 

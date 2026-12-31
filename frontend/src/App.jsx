@@ -11,6 +11,10 @@ import { PaymentsPage } from './pages/PaymentsPage'
 import { AdminPaymentsPage } from './pages/AdminPaymentsPage'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { ReportsPage } from './pages/ReportsPage'
+import { AdminDashboardPage } from './pages/AdminDashboardPage'
+import { AdminUsersPage } from './pages/AdminUsersPage'
+import { AdminApprovalsPage } from './pages/AdminApprovalsPage'
+import { AdminReservationsPage } from './pages/AdminReservationsPage'
 
 function AppContent() {
   const { pathname } = useLocation()
@@ -30,6 +34,10 @@ function AppContent() {
         <Route path="/provider/sign-in" element={<ProviderAuthPage mode="sign-in" />} />
         <Route path="/provider/create-account" element={<ProviderAuthPage mode="create-account" />} />
         <Route path="/payments" element={<PaymentsPage />} />
+        <Route path="/admin" element={<AdminDashboardPage />} />
+        <Route path="/admin/users" element={<AdminUsersPage />} />
+        <Route path="/admin/approvals" element={<AdminApprovalsPage />} />
+        <Route path="/admin/reservations" element={<AdminReservationsPage />} />
         <Route path="/admin/payments" element={<AdminPaymentsPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/reports" element={<ReportsPage />} />
