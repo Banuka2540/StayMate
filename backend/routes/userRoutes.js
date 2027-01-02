@@ -1,38 +1,13 @@
-import express from "express"; 
-import User from "../models/user.js" ; 
+import express from 'express'
+import { changePassword, getMember, updateProfile } from '../controllers/userController.js'
+import { protect } from '../middleware/authMiddleware.js'
+import { requireRole } from '../middleware/roleMiddleware.js'
+import { asyncHandler } from '../utils/asyncHandler.js'
 
 const router = express.Router()
 
-router.post("/register" , async(req , res) => {
-    try{
-        const{name,role,email,password} = req.body ; 
+router.patch('/me', protect, asyncHandler(updateProfile))
+router.patch('/me/password', protect, asyncHandler(changePassword))
+router.get('/:id', protect, requireRole('Admin'), asyncHandler(getMember))
 
-        const newUser = await User.create({
-            name , 
-            role , 
-            email , 
-            password
-        }) ;
-
-        
-        res.status(201).json({
-            success: true,
-            message: "User created successfully",
-            user: {
-                id: newUser._id,
-                name: newUser.name,
-                email: newUser.email,
-        }} ,
-        console.log("User created successfully ! ")
-    ) ;
-    
-    }
-    catch(error){
-        res.status(400).json({
-            success:false , 
-            message:error.message
-        });
-    }   
-});
-
-export default router ; 
+export default router

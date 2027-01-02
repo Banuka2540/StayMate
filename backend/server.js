@@ -1,45 +1,35 @@
-import path from 'path';
-import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
-import express from 'express';
-import cors from 'cors';
-import connectDB from './config/db.js';
-import userRoutes from './routes/userRoutes.js';
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import dotenv from 'dotenv'
+import connectDB from './config/db.js'
+import mongoose from 'mongoose'
 
-// Recreate __dirname for ES Modules and load root .env
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+const filename = fileURLToPath(import.meta.url)
+const directory = path.dirname(filename)
+dotenv.config({ path: path.resolve(directory, '../.env') })
+const { default: app } = await import('./app.js')
 
-const app = express();
+const port = Number(process.env.PORT) || 5000
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+try {
+  await connectDB()
+  const server = app.listen(port, '0.0.0.0', () => {
+    console.log(`StayMate API listening on port ${port}`)
+  })
 
-// Test Route
-app.get('/', (req, res) => {
-  console.log("TEST ROUTE ACCESSED");
-
-  res.status(200).json({
-    success: true,
-    message: "Backend is working!"
-  });
-});
-
-//routes 
-app.use("/api/users" , userRoutes) ; 
-
-
-// Connect to Database, then start server
-const PORT = process.env.PORT;
-
-connectDB().then(() => {
-  app.listen(PORT, "127.0.0.1", () => {
-  console.log(`Server running at http://127.0.0.1:${PORT}`);
-});
-
-app.on("error", (error) => {
-  console.error("SERVER ERROR:", error);
-});
-});
+  const shutdown = (signal) => {
+    console.log(`${signal} received; closing server`)
+    server.close(async (error) => {
+      if (error) {
+        console.error('Error closing HTTP server:', error)
+        process.exitCode = 1
+      }
+      await mongoose.disconnect()
+    })
+  }
+  process.once('SIGINT', () => shutdown('SIGINT'))
+  process.once('SIGTERM', () => shutdown('SIGTERM'))
+} catch (error) {
+  console.error('Server startup failed:', error)
+  process.exitCode = 1
+}

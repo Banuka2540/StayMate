@@ -1,15 +1,16 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { apiRequest, queryString } from '../api'
 import { Icon } from '../components/Icon'
 import { StayCard } from '../components/StayCard'
-import { filterGroups, resultStays } from '../data/stays'
+import { filterGroups } from '../data/stays'
 
 const wrap =
   'mx-auto w-[calc(100%-36px)] max-w-[1450px] sm:w-[calc(100%-88px)]'
 
 const button =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-0 bg-[#17443b] px-5 text-xs font-bold text-white transition hover:bg-[#246257]'
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-0 bg-[#17443b] px-5 text-xs font-bold text-white shadow-[0_5px_14px_rgba(23,68,59,0.16)] transition hover:bg-[#246257]'
 
 export function SearchPage({
   university,
@@ -23,19 +24,60 @@ export function SearchPage({
 }) {
   const [minimum, setMinimum] = useState('6000')
   const [maximum, setMaximum] = useState('35000')
-
-  const [draftFilters, setDraftFilters] = useState([
-    'Female students',
-    'Twin sharing',
-    'Wi-Fi included',
-    'Private bathroom',
-  ])
-
-  const [activeFilters, setActiveFilters] = useState(draftFilters)
-  const [distance, setDistance] = useState('Within 3 km')
+  const [draftFilters, setDraftFilters] = useState([])
+  const [activeFilters, setActiveFilters] = useState([])
   const [sort, setSort] = useState('Recommended')
   const [currentPage, setCurrentPage] = useState(1)
   const [message, setMessage] = useState('')
+  const [searchTerm, setSearchTerm] = useState(university)
+  const [responseState, setResponseState] = useState(null)
+  const requestQuery = queryString({
+    page: currentPage,
+    limit: 4,
+    minPrice: minimum || undefined,
+    maxPrice: maximum || undefined,
+    q: searchTerm.trim() || undefined,
+    sort: sort === 'Price: low to high' ? 'price' : sort === 'Top rated' ? 'rating' : undefined,
+    genderPreferences: activeFilters.filter((value) => filterGroups['Residence type'].includes(value)),
+    roomTypes: activeFilters.filter((value) => filterGroups['Room type'].includes(value)),
+    amenities: activeFilters.filter((value) => filterGroups['The essentials'].includes(value)),
+  })
+  const loading = responseState?.query !== requestQuery
+  const error = loading ? '' : responseState.error
+  const results = loading || error ? [] : responseState.items
+  const resultsTotal = loading || error ? 0 : responseState.total
+  const pageCount = loading || error ? 1 : responseState.pages
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+    apiRequest(`/hostels${requestQuery}`, { signal: controller.signal })
+      .then(({ items, pagination }) => {
+        if (!active) return
+        setResponseState({
+          query: requestQuery,
+          items,
+          total: pagination.total,
+          pages: Math.max(1, pagination.pages),
+          error: '',
+        })
+      })
+      .catch((requestError) => {
+        if (!active || controller.signal.aborted) return
+        setResponseState({
+          query: requestQuery,
+          items: [],
+          total: 0,
+          pages: 1,
+          error: requestError.message,
+        })
+      })
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [requestQuery])
 
   // Toggle a filter
   const toggle = (value) => {
@@ -46,67 +88,24 @@ export function SearchPage({
     )
   }
 
-  // Filter and sort hostel results
-  const filtered = resultStays
-    .filter((stay) => {
-      if (
-        stay.price < Number(minimum || 0) ||
-        stay.price > Number(maximum || 999999)
-      ) {
-        return false
-      }
-
-      if (distance === 'Within 3 km' && stay.km > 3) return false
-      if (distance === 'Within 5 km' && stay.km > 5) return false
-
-      if (
-        activeFilters.some((f) =>
-          filterGroups['Residence type'].includes(f)
-        ) &&
-        !activeFilters.includes(stay.residence)
-      ) {
-        return false
-      }
-
-      if (
-        activeFilters.some((f) => filterGroups['Room type'].includes(f)) &&
-        !activeFilters.includes(stay.room)
-      ) {
-        return false
-      }
-
-      return (
-        (!activeFilters.includes('Wi-Fi included') || stay.wifi) &&
-        (!activeFilters.includes('Private bathroom') || stay.bath) &&
-        (!activeFilters.includes('Kitchen access') || stay.kitchen) &&
-        (!activeFilters.includes('24/7 security') || stay.security)
-      )
-    })
-    .sort((a, b) =>
-      sort === 'Price: low to high'
-        ? a.price - b.price
-        : sort === 'Top rated'
-          ? Number(b.rating) - Number(a.rating)
-          : 0
-    )
-
-  // Pagination
-  const pageCount = Math.max(1, Math.ceil(filtered.length / 4))
-
-  const pageStays = filtered.slice(
-    (currentPage - 1) * 4,
-    currentPage * 4
-  )
-
   // Update search
   const updateSearch = (event) => {
     event.preventDefault()
 
     setMessage(
-      `Search updated for ${university || 'your campus'} · ${moveIn} · ${duration}`
+      `Showing stays for ${university || 'your campus'} · ${
+        moveIn
+          ? new Date(`${moveIn}T00:00:00`).toLocaleDateString('en-GB', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })
+          : 'flexible move-in'
+      } · ${duration}`
     )
 
     setCurrentPage(1)
+    setSearchTerm(university)
   }
 
   // Clear filters
@@ -115,7 +114,6 @@ export function SearchPage({
     setActiveFilters([])
     setMinimum('0')
     setMaximum('35000')
-    setDistance('Any distance')
     setCurrentPage(1)
   }
 
@@ -133,7 +131,7 @@ export function SearchPage({
 
       {/* Page heading */}
       <div className="my-6 sm:my-8">
-        <h1 className="text-[29px] font-bold tracking-[-1.3px] text-[#17483e] sm:text-4xl">
+        <h1 className="text-[29px] font-bold tracking-[-1.3px] text-[#17483e] sm:text-[38px]">
           Find your place near campus
         </h1>
 
@@ -144,7 +142,7 @@ export function SearchPage({
 
       {/* Search form */}
       <form
-        className="grid gap-3 rounded-[18px] border border-[#e4eae6] bg-white p-4 sm:grid-cols-4 sm:items-end sm:gap-4 sm:p-5"
+        className="grid gap-3 rounded-[20px] border border-[#e2eae4] bg-white p-4 shadow-[0_12px_36px_rgba(28,66,55,0.07)] sm:grid-cols-4 sm:items-end sm:gap-4 sm:p-5"
         onSubmit={updateSearch}
       >
         {[
@@ -185,7 +183,7 @@ export function SearchPage({
           >
             {label}
 
-            <span className="flex min-h-12 items-center gap-2 rounded-[11px] border border-[#dce4df] px-3 font-normal text-[#4e736a]">
+            <span className="flex min-h-12 items-center gap-2 rounded-[11px] border border-[#dce4df] bg-[#fbfcfa] px-3 font-normal text-[#4e736a]">
               <Icon
                 name={
                   i === 0 ? 'pin' : i === 1 ? 'calendar' : 'home'
@@ -248,7 +246,11 @@ export function SearchPage({
                   className="mt-2 h-10 w-full rounded-lg border border-[#e0e6e2] px-2 text-sm"
                   type="number"
                   value={minimum}
-                  onChange={(e) => setMinimum(e.target.value)}
+                  min="0"
+                  onChange={(e) => {
+                    setMinimum(e.target.value)
+                    setCurrentPage(1)
+                  }}
                 />
               </label>
 
@@ -258,7 +260,11 @@ export function SearchPage({
                   className="mt-2 h-10 w-full rounded-lg border border-[#e0e6e2] px-2 text-sm"
                   type="number"
                   value={maximum}
-                  onChange={(e) => setMaximum(e.target.value)}
+                  min="0"
+                  onChange={(e) => {
+                    setMaximum(e.target.value)
+                    setCurrentPage(1)
+                  }}
                 />
               </label>
             </div>
@@ -289,23 +295,6 @@ export function SearchPage({
             </div>
           ))}
 
-          {/* Distance */}
-          <div className="border-t border-[#e8eeea] py-4">
-            <h3 className="mb-2 text-[13px]">
-              Distance to university
-            </h3>
-
-            <select
-              className="h-10 w-full rounded-lg border border-[#e0e6e2] px-3 text-xs"
-              value={distance}
-              onChange={(e) => setDistance(e.target.value)}
-            >
-              <option>Within 3 km</option>
-              <option>Within 5 km</option>
-              <option>Any distance</option>
-            </select>
-          </div>
-
           <button
             type="button"
             className={`${button} w-full`}
@@ -324,19 +313,18 @@ export function SearchPage({
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold text-[#17483e] sm:text-2xl">
-                {filtered.length} places to call home
+                {resultsTotal} places to call home
               </h2>
 
               <p className="text-xs text-[#718079]">
                 Near {university || 'your university'} ·{' '}
-                {new Date(`${moveIn}T00:00:00`).toLocaleDateString(
-                  'en-GB',
-                  {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  }
-                )}
+                {moveIn
+                  ? new Date(`${moveIn}T00:00:00`).toLocaleDateString('en-GB', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : 'Flexible move-in'}
               </p>
             </div>
 
@@ -380,9 +368,9 @@ export function SearchPage({
 
           {/* Hostel cards */}
           <div className="grid gap-4 sm:grid-cols-2">
-            {pageStays.map((stay) => (
+            {results.map((stay) => (
               <StayCard
-                key={stay.name}
+                key={stay._id}
                 stay={stay}
                 result
                 favorite={(favorites || []).includes(stay.name)}
@@ -390,7 +378,19 @@ export function SearchPage({
               />
             ))}
 
-            {!pageStays.length && (
+            {error && (
+              <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 sm:col-span-2" role="alert">
+                {error}
+              </p>
+            )}
+
+            {loading && (
+              <p className="p-4 text-sm text-[#718079] sm:col-span-2" role="status">
+                Loading approved residences…
+              </p>
+            )}
+
+            {!loading && !error && !results.length && (
               <div className="rounded-[18px] border border-[#dce4df] bg-white p-8 sm:col-span-2">
                 <h3 className="font-bold">
                   No hostels match those filters
@@ -437,7 +437,7 @@ export function SearchPage({
                 className="rounded-lg border border-[#dce7e1] bg-white px-3 text-xs font-bold"
                 onClick={() =>
                   setCurrentPage((page) =>
-                    page === pageCount ? 1 : page + 1
+                    Math.min(page + 1, pageCount)
                   )
                 }
               >
